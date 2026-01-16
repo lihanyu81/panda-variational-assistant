@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Trading Bot</title>
+    <style>
+        .author-section {
+            background: linear-gradient(135deg, #1DA1F2 0%, #0d8bd9 100%);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .author-section h3 {
+            color: white !important;
+            font-size: 16px;
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .twitter-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            color: #1DA1F2;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .twitter-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            background: #f0f8ff;
+        }
+
+        .twitter-link::before {
+            content: "🐦";
+            font-size: 18px;
+        }
+
+        .author-desc {
+            font-size: 12px;
+            opacity: 0.95;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        body {
+            width: 450px;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .card h3 {
+            margin: 0 0 10px 0;
+            color: #667eea;
+            font-size: 14px;
+        }
+        .info { font-size: 12px; margin: 5px 0; font-family: monospace; }
+        .label { font-weight: bold; color: #667eea; }
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px 0;
+        }
+        .btn-start { background: #4CAF50; color: white; }
+        .btn-stop { background: #f44336; color: white; display: none; }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 12px;
+        }
+        label { 
+            display: block; 
+            font-size: 12px; 
+            font-weight: bold; 
+            color: #666; 
+            margin-top: 10px; 
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        #log {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            display: none;
+            margin-top: 10px;
+        }
+        #log div { padding: 2px 0; border-bottom: 1px solid #eee; }
+        .notice {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 12px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #666;
+        }
+        .notice h4 {
+            margin: 0 0 8px 0;
+            color: #ff9800;
+            font-size: 13px;
+        }
+        .notice ul {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+        .notice li {
+            margin: 4px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3>📊 账户状态</h3>
+        <div class="info"><span class="label">Balance:</span> <span id="balance">-</span></div>
+        <div class="info"><span class="label">Position:</span> <span id="position">-</span></div>
+        <div class="info"><span class="label">PnL:</span> <span id="pnl">-</span></div>
+        <div class="info"><span class="label">Steps:</span> <span id="steps">0</span></div>
+    </div>
+
+    <div class="card">
+        <div class="author-section">
+            <h3>🐼 熊猫 Variational 助手 v1.0</h3>
+            <a href="https://x.com/Chosmos110" target="_blank" class="twitter-link">
+               点击直达作者推特 关注获取更多工具 @臭臭Panda
+            </a>
+            <br><br>
+            <a href="https://t.me/+HmFWrmcW9w01YzFl" target="_blank" class="twitter-link">
+               点击直达 交流群 @熊猫club
+            </a>
+            <p class="author-desc">
+                🎯 专业量化工具 | 📈 实时策略更新 | 💬 一对一技术支持
+            </p>
+        </div>
+        <label>Quantity (每步数量)</label>
+        <input type="number" id="qty" value="0.001" step="0.001">
+        
+        <label>Direction (方向)</label>
+        <select id="dir">
+            <option value="">Select...</option>
+            <option value="long">Long (做多)</option>
+            <option value="short">Short (做空)</option>
+        </select>
+        
+        <label>Max Steps (最大步数)</label>
+        <input type="number" id="max" value="10" min="1">
+        
+        <div class="row">
+            <div>
+                <label>加仓阈值 ($)</label>
+                <input type="number" id="addThreshold" value="1.5" step="0.1" title="亏损达到此金额时加仓，例如：1.5表示每亏$1.5加一步">
+            </div>
+            <div>
+                <label>止盈阈值 ($)</label>
+                <input type="number" id="tpThreshold" value="0.1" step="0.01" title="每步盈利达到此金额时止盈，例如：0.1表示每步赚$0.1就平一步">
+            </div>
+        </div>
+        
+        <button id="start" class="btn-start">🚀 Start Strategy</button>
+        <button id="stop" class="btn-stop">⏹️ Stop Strategy</button>
+        
+        <div id="log"></div>
+    </div>
+
+    <div class="card">
+        <div class="notice">
+            <h4>⚠️ 注意事项</h4>
+            <ul>
+                <li>加仓阈值：每亏损此金额时加一步仓位（例如：1.5 = 每亏$1.5加仓）</li>
+                <li>止盈阈值：每步盈利达到此金额时平一步（例如：0.1 = 每步赚$0.1平仓）</li>
+                <li>策略在后台运行，关闭弹窗不影响执行</li>
+                <li>请保持打开BTC交易页面保持网络连接</li>
+                <li>仓位栏保持开启以便于读取仓位计算步数</li>
+                <li>建议开启策略前先测试小仓位</li>
+                <li>请确保账户余额充足，避免爆仓风险</li>
+                <li>本策略仅供参考，投资有风险，入市需谨慎</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

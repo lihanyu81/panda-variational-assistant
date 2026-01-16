@@ -1,0 +1,27 @@
+# Node modules (如果用了npm)
+node_modules/
+package-lock.json
+
+# 构建输出
+dist/
+*.zip
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# IDE 配置
+.vscode/
+.idea/
+
+# 日志文件
+*.log
+
+# 临时文件
+*.tmp
+*.bak
+*~
+
+# 私密信息（如果有API密钥等）
+.env
+secrets.json
