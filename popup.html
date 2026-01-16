@@ -4,57 +4,6 @@
     <meta charset="UTF-8">
     <title>Trading Bot</title>
     <style>
-        .author-section {
-            background: linear-gradient(135deg, #1DA1F2 0%, #0d8bd9 100%);
-            border-radius: 8px;
-            padding: 15px;
-            text-align: center;
-            margin-bottom: 15px;
-            color: white;
-        }
-
-        .author-section h3 {
-            color: white !important;
-            font-size: 16px;
-            margin: 0 0 12px 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .twitter-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: white;
-            color: #1DA1F2;
-            padding: 10px 20px;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        }
-
-        .twitter-link:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            background: #f0f8ff;
-        }
-
-        .twitter-link::before {
-            content: "🐦";
-            font-size: 18px;
-        }
-
-        .author-desc {
-            font-size: 12px;
-            opacity: 0.95;
-            margin-top: 8px;
-            line-height: 1.5;
-        }
         body {
             width: 450px;
             padding: 20px;
@@ -73,8 +22,61 @@
             color: #667eea;
             font-size: 14px;
         }
+        
+        /* 新增：两栏布局 */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
         .info { font-size: 12px; margin: 5px 0; font-family: monospace; }
         .label { font-weight: bold; color: #667eea; }
+        
+        /* 模式选择器样式 */
+        .mode-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .mode-option {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 12px;
+            text-align: center;
+        }
+        .mode-option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        .mode-option.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+        .mode-option.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #f5f5f5;
+        }
+        .mode-badge {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
+        .mode-badge.coming {
+            background: #ff9800;
+        }
+        
         button {
             width: 100%;
             padding: 12px;
@@ -140,31 +142,131 @@
         .notice li {
             margin: 4px 0;
         }
+        .author-section {
+            background: linear-gradient(135deg, #1DA1F2 0%, #0d8bd9 100%);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+            color: white;
+        }
+        .author-section h3 {
+            color: white !important;
+            font-size: 16px;
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .twitter-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            color: #1DA1F2;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .social-links {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .telegram-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            color: #0088cc;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .telegram-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            background: #e6f7ff;
+        }
+
+        .telegram-link::before {
+            content: "✈️";
+            font-size: 18px;
+        }
+        .twitter-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            background: #f0f8ff;
+        }
+        .twitter-link::before {
+            content: "🐦";
+            font-size: 18px;
+        }
+        .author-desc {
+            font-size: 12px;
+            opacity: 0.95;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h3>📊 账户状态</h3>
-        <div class="info"><span class="label">Balance:</span> <span id="balance">-</span></div>
-        <div class="info"><span class="label">Position:</span> <span id="position">-</span></div>
-        <div class="info"><span class="label">PnL:</span> <span id="pnl">-</span></div>
-        <div class="info"><span class="label">Steps:</span> <span id="steps">0</span></div>
+    <div class="author-section">
+        <h3>🐼 熊猫 Variational 助手 v1.0</h3>
+        <div class="social-links">
+            <a href="https://x.com/Chosmos110" target="_blank" class="twitter-link">
+                点击关注 @臭臭Panda 推特
+            </a>
+            <a href="https://t.me/+HmFWrmcW9w01YzFl" target="_blank" class="telegram-link">
+                点击加入TG交流群
+            </a>
+        </div>
+        <p class="author-desc">
+            🎯 专业量化工具 | 📈 实时策略更新 | 💬 一对一技术支持
+        </p>
+    </div>
+
+    <!-- 两栏布局：账户状态 + 模式选择 -->
+    <div class="two-col">
+        <div class="card">
+            <h3>📊 账户状态</h3>
+            <div class="info"><span class="label">Balance:</span> <span id="balance">-</span></div>
+            <div class="info"><span class="label">Position:</span> <span id="position">-</span></div>
+            <div class="info"><span class="label">PnL:</span> <span id="pnl">-</span></div>
+            <div class="info"><span class="label">Steps:</span> <span id="steps">0</span></div>
+        </div>
+
+        <div class="card">
+            <h3>🎮 策略模式</h3>
+            <div class="mode-selector">
+                <div class="mode-option active" data-mode="mode1">
+                    模式1-简易马丁<span class="mode-badge">运行中</span>
+                </div>
+                <div class="mode-option disabled" data-mode="mode2">
+                    模式2-限价马丁<span class="mode-badge coming">开发中</span>
+                </div>
+                <div class="mode-option disabled" data-mode="grid">
+                    模式3-网格模式<span class="mode-badge coming">开发中</span>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="card">
-        <div class="author-section">
-            <h3>🐼 熊猫 Variational 助手 v1.0</h3>
-            <a href="https://x.com/Chosmos110" target="_blank" class="twitter-link">
-               点击直达作者推特 关注获取更多工具 @臭臭Panda
-            </a>
-            <br><br>
-            <a href="https://t.me/+HmFWrmcW9w01YzFl" target="_blank" class="twitter-link">
-               点击直达 交流群 @熊猫club
-            </a>
-            <p class="author-desc">
-                🎯 专业量化工具 | 📈 实时策略更新 | 💬 一对一技术支持
-            </p>
-        </div>
+        <h3>🎯 策略设置 <span style="font-size:11px;font-weight:normal;color:#999;" id="currentMode">(模式1-简易马丁)</span></h3>
+        
         <label>Quantity (每步数量)</label>
         <input type="number" id="qty" value="0.001" step="0.001">
         
@@ -181,11 +283,11 @@
         <div class="row">
             <div>
                 <label>加仓阈值 ($)</label>
-                <input type="number" id="addThreshold" value="1.5" step="0.1" title="亏损达到此金额时加仓，例如：1.5表示每亏$1.5加一步">
+                <input type="number" id="addThreshold" value="1.5" step="0.1" title="亏损达到此金额时加仓">
             </div>
             <div>
                 <label>止盈阈值 ($)</label>
-                <input type="number" id="tpThreshold" value="0.1" step="0.01" title="每步盈利达到此金额时止盈，例如：0.1表示每步赚$0.1就平一步">
+                <input type="number" id="tpThreshold" value="0.1" step="0.01" title="盈利达到此金额时止盈">
             </div>
         </div>
         
@@ -199,14 +301,13 @@
         <div class="notice">
             <h4>⚠️ 注意事项</h4>
             <ul>
-                <li>加仓阈值：每亏损此金额时加一步仓位（例如：1.5 = 每亏$1.5加仓）</li>
-                <li>止盈阈值：每步盈利达到此金额时平一步（例如：0.1 = 每步赚$0.1平仓）</li>
+                <li><strong>模式1-简易马丁</strong>：按固定阈值加仓止盈</li>
+                <li><strong>模式2-限价马丁</strong>：使用限价单，降低滑点（开发中）</li>
+                <li><strong>模式3-网格模式</strong>：区间震荡套利（开发中）</li>
                 <li>策略在后台运行，关闭弹窗不影响执行</li>
-                <li>请保持打开BTC交易页面保持网络连接</li>
-                <li>仓位栏保持开启以便于读取仓位计算步数</li>
-                <li>建议开启策略前先测试小仓位</li>
-                <li>请确保账户余额充足，避免爆仓风险</li>
-                <li>本策略仅供参考，投资有风险，入市需谨慎</li>
+                <li>请保持交易页面打开并展开订单栏</li>
+                <li>建议先用小仓位测试（如 0.001 BTC）</li>
+                <li>⚠️ 投资有风险，入市需谨慎</li>
             </ul>
         </div>
     </div>
